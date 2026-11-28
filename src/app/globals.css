@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0e1012;
+  --color-panel: #16181b;
+  --color-panel2: #1c1f23;
+  --color-raise: #24282d;
+  --color-line: #2d3137;
+  --color-ink: #dedbd2;
+  --color-mute: #8b8f94;
+  --color-gold: #d6a936;
+  --color-gold-hi: #f0c453;
+  --font-sans: "Bahnschrift", "Roboto Condensed", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  background: var(--color-bg);
+}
+
+body {
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(180deg, rgba(214, 169, 54, 0.06) 0, transparent 280px),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 14px);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Панель со срезанными углами */
+.panel {
+  position: relative;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-gold), transparent 60%);
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+.btn {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 13px;
+  transition: background 0.15s, color 0.15s;
+}
+
+::-webkit-scrollbar {
+  height: 18px;
+  width: 14px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-raise);
+  border: 3px solid var(--color-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+
+select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-gold) 50%),
+    linear-gradient(135deg, var(--color-gold) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+/* Firefox: толстый ползунок (в Chrome/Safari работают правила ::-webkit-scrollbar выше) */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-raise) var(--color-bg);
+  }
+}
