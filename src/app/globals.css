@@ -1,92 +1,122 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0e1012;
-  --color-panel: #16181b;
-  --color-panel2: #1c1f23;
-  --color-raise: #24282d;
-  --color-line: #2d3137;
-  --color-ink: #dedbd2;
-  --color-mute: #8b8f94;
-  --color-gold: #d6a936;
-  --color-gold-hi: #f0c453;
-  --font-sans: "Bahnschrift", "Roboto Condensed", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1214; --side: #12181b; --card: #161c1f; --raise: #1f272b; --line: #273036;
+  --ink: #ecf1f2; --mute: #8a9aa0;
+  --accent: #2dd4bf; --accent2: #818cf8; --on-accent: #04201c;
+  --win: #2dd4bf; --loss: #f87171; --warn: #facc15; --reject: #fb923c; --danger: #b3342b;
+  /* подкраска столбцов победа/поражение в таблице боёв: ячейки и шапка */
+  --tint-td: 6%; --tint-th: 13%;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f7f7; --side: #ffffff; --card: #ffffff; --raise: #ebf1f1; --line: #dce5e5;
+  --ink: #14201f; --mute: #5e7270;
+  --accent: #0f766e; --accent2: #4f46e5; --on-accent: #ffffff;
+  --win: #0f766e; --loss: #dc2626; --warn: #ca8a04; --reject: #ea580c; --danger: #b3342b;
+  --tint-td: 14%; --tint-th: 19%;
 }
 
-html {
-  background: var(--color-bg);
+@theme inline {
+  --color-bg: var(--bg); --color-side: var(--side); --color-card: var(--card); --color-raise: var(--raise);
+  --color-line: var(--line); --color-ink: var(--ink); --color-mute: var(--mute);
+  --color-accent: var(--accent); --color-accent2: var(--accent2); --color-on-accent: var(--on-accent);
+  --color-win: var(--win); --color-loss: var(--loss); --color-warn: var(--warn); --color-reject: var(--reject);
+  --color-danger: var(--danger);
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
+html { background: var(--bg); }
 body {
-  background-color: var(--color-bg);
-  background-image:
-    linear-gradient(180deg, rgba(214, 169, 54, 0.06) 0, transparent 280px),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 14px);
-  background-attachment: fixed;
-  color: var(--color-ink);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
-}
-
-/* Панель со срезанными углами */
-.panel {
-  position: relative;
-  background: var(--color-panel);
-  border: 1px solid var(--color-line);
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-}
-.panel::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-gold), transparent 60%);
-}
-
-.label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-mute);
-}
-
-.btn {
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 700;
   font-size: 13px;
-  transition: background 0.15s, color 0.15s;
+  -webkit-font-smoothing: antialiased;
 }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.caps { font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
 
-::-webkit-scrollbar {
-  height: 18px;
-  width: 14px;
+input:focus, select:focus { outline: none; }
+button:focus-visible, a:focus-visible, [role="radio"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 2px;
 }
-::-webkit-scrollbar-track {
-  background: var(--color-bg);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-raise);
-  border: 3px solid var(--color-bg);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-gold);
-}
+:root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
 
-select {
-  appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--color-gold) 50%),
-    linear-gradient(135deg, var(--color-gold) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-}
-
-/* Firefox: толстый ползунок (в Chrome/Safari работают правила ::-webkit-scrollbar выше) */
+/* Прокрутка: толстая горизонтальная полоса */
+::-webkit-scrollbar { height: 18px; width: 14px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 9px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--mute); }
 @supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-raise) var(--color-bg);
-  }
+  * { scrollbar-width: auto; scrollbar-color: var(--line) var(--bg); }
+}
+
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+.shake { animation: shake 440ms var(--ease); }
+@keyframes card-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+.card-in { animation: card-in 260ms var(--ease); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in 260ms var(--ease); }
+.pop-in { animation: pop-in 320ms var(--ease); }
+@keyframes pulse-soft { 50% { opacity: 0.55; } }
+.skeleton { background: var(--raise); border-radius: 8px; animation: pulse-soft 1.4s ease-in-out infinite; }
+
+
+/* Плавная смена темы: класс вешается на <html> на время перехода */
+.theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {
+  transition: background-color 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s var(--ease),
+    fill 0.5s var(--ease), stroke 0.5s var(--ease), box-shadow 0.5s var(--ease) !important;
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in 380ms var(--ease); }
+
+/* Горизонтальная прокрутка таблицы: капсула с градиентом, утопленная в дорожку */
+.fancy-scroll { scrollbar-gutter: stable; }
+.fancy-scroll::-webkit-scrollbar { height: 16px; }
+.fancy-scroll::-webkit-scrollbar-track { background: var(--raise); border-radius: 8px; margin: 0 6px; }
+.fancy-scroll::-webkit-scrollbar-thumb {
+  background-image: linear-gradient(90deg, var(--accent), var(--accent2));
+  border: 4px solid var(--raise);
+  border-radius: 8px;
+  min-width: 56px;
+}
+.fancy-scroll::-webkit-scrollbar-thumb:hover { border-width: 3px; }
+@supports not selector(::-webkit-scrollbar) {
+  .fancy-scroll { scrollbar-width: auto; scrollbar-color: var(--accent) var(--raise); }
+}
+
+/* Ползунок: тонкая дорожка с заливкой и мягко растущий бегунок */
+input[type="range"].range {
+  appearance: none; -webkit-appearance: none; height: 18px; background: transparent; cursor: pointer;
+}
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--p, 50%), var(--line) var(--p, 50%));
+}
+input[type="range"].range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type="range"].range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%;
+  background: var(--accent); border: 3px solid var(--card);
+  box-shadow: 0 0 0 1px var(--accent); transition: transform 0.25s var(--ease);
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 3px solid var(--card);
+  box-shadow: 0 0 0 1px var(--accent); transition: transform 0.25s var(--ease);
+}
+input[type="range"].range:hover::-webkit-slider-thumb, input[type="range"].range:active::-webkit-slider-thumb { transform: scale(1.18); }
+input[type="range"].range:hover::-moz-range-thumb, input[type="range"].range:active::-moz-range-thumb { transform: scale(1.18); }
+
+.no-motion *, .no-motion *::before, .no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

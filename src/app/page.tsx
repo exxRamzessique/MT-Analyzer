@@ -1,9 +1,5 @@
-import Analyzer from "./analyzer";
+import type { Metadata } from "next";
+import { OverviewView } from "@/features/OverviewView";
 
-export default function HomePage() {
-  return (
-    <main className="min-h-screen">
-      <Analyzer />
-    </main>
-  );
-}
+export const metadata: Metadata = { title: "Overview" };
+export default function Page() { return <OverviewView />; }

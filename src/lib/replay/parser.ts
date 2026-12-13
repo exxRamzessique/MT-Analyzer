@@ -1,31 +1,13 @@
-// Парсер файлов .wotreplay (World of Tanks).
-// Формат: 4 байта magic (12 32 34 11), uint32 кол-во блоков, затем для каждого блока:
-// uint32 размер + JSON. Блок 1 – состав боя на старте, блок 2 – итоги боя (если реплей доигран).
+// Парсер файлов реплеев «Мира танков» (.mtreplay, совместим с .wotreplay).
+// Формат: 4 байта сигнатуры, uint32 число блоков, затем для каждого блока uint32 размер + JSON.
+// Блок 1 – состав боя на старте, блок 2 – итоги боя (если реплей доигран).
+import type { ParsedReplay, ReplayPlayer } from "./types";
 
-export interface ReplayPlayer {
-  vehicleId: string;
-  name: string;
-  clan: string;
-  team: number;
-  tank: string;
-  tankRaw: string;
-  damage: number | null;
-}
-
-export interface ParsedReplay {
-  id: string;
-  fileName: string;
-  map: string;
-  mapTech: string;
-  recorder: string;
-  recorderTeam: number | null;
-  winnerTeam: number | null;
-  dateTime: string;
-  timestamp: number;
-  version: string;
-  hasResults: boolean;
-  players: ReplayPlayer[];
-}
+/**
+ * Выживаемость: в итогах боя за неё отвечает причина выбытия (deathReason, -1 = жив).
+ * Пока поле не проверено на настоящем .mtreplay, расчёт выключен и парсер отдаёт null.
+ */
+export const SURVIVAL_FIELD_CONFIRMED = false;
 
 type Json = Record<string, unknown>;
 
@@ -122,7 +104,15 @@ function sumDamage(entry: unknown): number | null {
   return found ? total : null;
 }
 
-export function parseReplay(buf: ArrayBuffer, fileName: string): ParsedReplay {
+function survivedFrom(entry: unknown): boolean | null {
+  if (!SURVIVAL_FIELD_CONFIRMED) return null;
+  const f = Array.isArray(entry) ? entry[0] : entry;
+  if (!isObj(f)) return null;
+  const d = num(f.deathReason);
+  return d === null ? null : d === -1;
+}
+
+export function parseReplay(buf: ArrayBuffer, fileName: string, hash = ""): ParsedReplay {
   const blocks = readBlocks(buf);
   const start = blocks.find((b) => isObj(b)) as Json | undefined;
   if (!start) throw new Error("Не удалось прочитать данные боя из реплея");
@@ -168,6 +158,8 @@ export function parseReplay(buf: ArrayBuffer, fileName: string): ParsedReplay {
 
     players.push({
       vehicleId: vid,
+      accountId: rv ? num(rv.accountDBID) : null,
+      survived: resEntry !== undefined ? survivedFrom(resEntry) : null,
       name,
       clan,
       team,
@@ -204,7 +196,8 @@ export function parseReplay(buf: ArrayBuffer, fileName: string): ParsedReplay {
   const mapTech = str(start.mapName);
 
   return {
-    id: `${fileName}-${dateTime}-${Math.random().toString(36).slice(2, 8)}`,
+    id: hash ? hash.slice(0, 16) : `${fileName}-${dateTime}`,
+    hash,
     fileName,
     map: mapTitle(str(start.mapDisplayName), mapTech),
     mapTech,
